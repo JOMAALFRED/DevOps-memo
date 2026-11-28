@@ -1,40 +1,102 @@
-﻿# Gestion des ressources Kubernetes
+﻿
+# Infrastructure Kubernetes et supervision
 
-## Objectif
+## 1. Objectif
 
-Ce répertoire regroupe les politiques et les règles
-de dimensionnement des ressources du projet.
+Ce répertoire regroupe les ressources d'infrastructure communes au projet DevOps-memo.
 
-Projet :
-Mise en œuvre dune architecture Kubernetes hautement disponible avec stratégies de déploiement Blue-Green et Canary.
+Il contient les politiques de gestion des ressources Kubernetes ainsi que les configurations des composants de supervision.
 
-## Organisation
+Les configurations sont versionnées dans Git et gérées à travers Kustomize et Argo CD.
 
-| Fichier | Description |
+## 2. Organisation
+
+| Fichier ou répertoire | Description |
 |---|---|
-| node-sizing.md | Dimensionnement et capacité des nœuds |
-| resource-quota.yaml | Quotas globaux des namespaces |
-| limit-range.yaml | Limites et valeurs par défaut des conteneurs |
+| namespace.yaml | Déclaration du namespace d'infrastructure historique |
+| resource-quota.yaml | Politique de quotas CPU, mémoire et Pods |
+| limit-range.yaml | Valeurs par défaut et limites des conteneurs |
+| tests/ | Manifestes destinés aux tests manuels |
+| monitoring/ | Configuration Prometheus, Grafana et métriques Kubernetes |
+| node-sizing.md | Documentation technique du dimensionnement |
 
-## Principes
+## 3. Gestion des ressources
 
-- Déclarer les requests et limits des applications.
-- Contrôler la consommation CPU et mémoire.
-- Éviter la saturation des nœuds.
-- Adapter les quotas aux capacités disponibles.
-- Mesurer les ressources avant chaque évolution.
+Les politiques ResourceQuota et LimitRange sont définies pour le namespace `memo-saas`.
 
-## Application des politiques
+Le ResourceQuota fixe les limites cumulées suivantes :
 
-Les fichiers YAML seront appliqués uniquement après
-la définition des namespaces applicatifs et la validation
-des valeurs de ressources.
+- CPU requests : 500m.
+- CPU limits : 1200m.
+- Mémoire requests : 512Mi.
+- Mémoire limits : 1152Mi.
+- Nombre maximal de Pods : 10.
 
-Aucune politique ne doit perturber les composants système
-du cluster Kubernetes.
+Le LimitRange définit les demandes et limites par défaut ainsi que les bornes applicables aux conteneurs.
 
-## Environnement
+Ces configurations sont déclaratives. Leur présence dans Git ne garantit pas qu'elles sont appliquées dans tous les clusters.
 
-Cluster local : Devops-memo
-Distribution Kubernetes : K3s
-Orchestrateur : Kubernetes
+Les politiques doivent être vérifiées séparément sur SmartOne et Parrot-home.
+
+## 4. Supervision
+
+Le répertoire `monitoring/` contient les configurations des composants suivants :
+
+- Prometheus : collecte et stockage des métriques.
+- Grafana : visualisation des indicateurs.
+- kube-state-metrics : exposition de l'état des ressources Kubernetes.
+- Argo Rollouts : métriques relatives aux stratégies de déploiement.
+- Traefik : collecte des métriques lorsque le composant est présent dans l'environnement concerné.
+
+Les tableaux de bord sont stockés dans `monitoring/dashboards/`.
+
+Le tableau de bord Argo Rollouts suit les applications de démonstration Blue-Green et Canary.
+
+La disponibilité des différentes cibles de métriques dépend des composants effectivement installés dans chaque cluster.
+
+## 5. Gestion avec Kustomize
+
+Le fichier `kustomization.yaml` de ce répertoire référence les ressources d'infrastructure et le sous-répertoire de supervision.
+
+Le rendu peut être contrôlé sans appliquer les manifestes :
+
+```bash
+kubectl kustomize infrastructure/resources
+```
+
+Cette commande vérifie la construction des ressources par Kustomize, sans modifier un cluster.
+
+## 6. Vérification dans un cluster
+
+Exemples de commandes de consultation :
+
+```bash
+CTX="argocd-parrot-home"
+
+kubectl --context "$CTX" get namespaces
+
+kubectl --context "$CTX" get resourcequotas -A
+
+kubectl --context "$CTX" get limitranges -A
+
+kubectl --context "$CTX" get pods -n monitoring
+
+kubectl --context "$CTX" get services -n monitoring
+```
+
+Pour SmartOne, utiliser le contexte Kubernetes correspondant à cet environnement.
+
+## 7. Précautions
+
+- Ne pas appliquer automatiquement les politiques sans vérifier leur impact.
+- Ne pas confondre les ressources déclarées et les ressources actives.
+- Vérifier la disponibilité des composants de supervision avant de configurer leurs cibles Prometheus.
+- Adapter les requests et limits aux capacités matérielles de chaque environnement.
+- Préserver la séparation entre SmartOne et Parrot-home.
+
+## 8. Documentation associée
+
+- `dimensionnement.md` : caractéristiques matérielles et mesures des environnements.
+- `infrastructure/resources/node-sizing.md` : politiques techniques de dimensionnement.
+- `docs/architecture/` : documents de conception.
+- `docs/tests/` : protocoles de validation.
