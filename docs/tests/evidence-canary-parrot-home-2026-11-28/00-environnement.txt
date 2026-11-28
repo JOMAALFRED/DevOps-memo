@@ -1,0 +1,7 @@
+Date : 2026-11-28T13:11:59+03:00
+Contexte :
+k3d-parrot-home
+
+Noeuds :
+NAME                       STATUS   ROLES           AGE     VERSION        INTERNAL-IP   EXTERNAL-IP   OS-IMAGE           KERNEL-VERSION         CONTAINER-RUNTIME
+k3d-parrot-home-server-0   Ready    control-plane   6d17h   v1.35.5+k3s1   172.18.0.3    <none>        K3s v1.35.5+k3s1   7.1.13+parrot7-amd64   containerd://2.2.3-k3s1

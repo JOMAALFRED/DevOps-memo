@@ -1,0 +1,10 @@
+## main...origin/main [devant 6]
+?? docs/tests/evidence-canary-parrot-home-2026-11-28/
+
+9e2d1c5 fix(canary): persist green 2.0.0 final state
+25c3ac2 docs: update project architecture and sizing documentation
+021bf6e docs: organize project architecture and sizing documentation
+0e6e7f8 feat(ha): add three-server architecture and test documentation
+b743beb fix(monitoring): update rollout dashboard for demo-web
+b2e0849 chore(cleanup): remove retired dental-saas Helm chart
+9dffed2 feat(blue-green): deploy green preview on Smartone

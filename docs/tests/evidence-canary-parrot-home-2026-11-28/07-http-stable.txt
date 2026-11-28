@@ -1,0 +1,55 @@
+HTTP/1.0 200 OK
+Server: BaseHTTP/0.6 Python/3.12.16
+Date: Sat, 28 Nov 2026 10:12:01 GMT
+Content-Type: text/html; charset=utf-8
+Content-Length: 1277
+Cache-Control: no-store
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>DevOps Memo Demo</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            color: #1e293b;
+        }
+        main {
+            max-width: 650px;
+            margin: 100px auto;
+            padding: 35px;
+            background: white;
+            border-radius: 16px;
+            text-align: center;
+            box-shadow: 0 8px 30px #00000012;
+        }
+        .version {
+            display: inline-block;
+            padding: 12px 28px;
+            color: white;
+            background: #16845B;
+            border-radius: 10px;
+            font-size: 32px;
+            font-weight: bold;
+        }
+        .status {
+            color: #16845B;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <main>
+        <h1>DevOps Memo Demo</h1>
+        <p>Application de démonstration Kubernetes</p>
+        <div class="version">GREEN</div>
+        <h2>Version 2.0.0</h2>
+        <p class="status">Application opérationnelle</p>
+        <p>Déployée avec Kubernetes et Argo Rollouts</p>
+    </main>
+</body>
+</html>

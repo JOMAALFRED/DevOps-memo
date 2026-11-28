@@ -1,0 +1,4 @@
+NAME                        TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)   AGE     SELECTOR
+devops-memo-canary-canary   ClusterIP   10.43.10.93     <none>        80/TCP    3d14h   app=devops-memo-canary,rollouts-pod-template-hash=868fb5b977
+devops-memo-canary-main     ClusterIP   10.43.213.167   <none>        80/TCP    3d14h   app=devops-memo-canary
+devops-memo-canary-stable   ClusterIP   10.43.198.64    <none>        80/TCP    3d14h   app=devops-memo-canary,rollouts-pod-template-hash=868fb5b977

@@ -1,0 +1,25 @@
+Name:            devops-memo-canary
+Namespace:       devops-memo-canary
+Status:          [32m✔[0m Healthy
+Strategy:        Canary
+  Step:          6/6
+  SetWeight:     100
+  ActualWeight:  100
+Images:          docker.io/library/devops-memo-demo:green-2.0.0 ([32mstable[0m)
+Replicas:
+  Desired:       4
+  Current:       4
+  Updated:       4
+  Ready:         4
+  Available:     4
+
+NAME                                            KIND        STATUS        AGE    INFO
+⟳ devops-memo-canary                            Rollout     [32m✔[0m Healthy     3d14h
+├──# revision:4
+│  └──⧉ [32mdevops-memo-canary-868fb5b977[0m           ReplicaSet  [32m✔[0m Healthy     3d13h  [32mstable[0m
+│     ├──□ devops-memo-canary-868fb5b977-5q42j  Pod         [32m✔[0m Running     33m    ready:1/1
+│     ├──□ devops-memo-canary-868fb5b977-z78cc  Pod         [32m✔[0m Running     32m    ready:1/1
+│     ├──□ devops-memo-canary-868fb5b977-tlwqv  Pod         [32m✔[0m Running     32m    ready:1/1
+│     └──□ devops-memo-canary-868fb5b977-phwjk  Pod         [32m✔[0m Running     31m    ready:1/1
+└──# revision:3
+   └──⧉ devops-memo-canary-767bb766f7           ReplicaSet  [0m•[0m ScaledDown  3d14h

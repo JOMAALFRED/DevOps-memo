@@ -1,0 +1,5 @@
+NAME                                  READY   STATUS    RESTARTS   AGE   IP            NODE                       NOMINATED NODE   READINESS GATES
+devops-memo-canary-868fb5b977-5q42j   1/1     Running   0          33m   10.42.0.180   k3d-parrot-home-server-0   <none>           <none>
+devops-memo-canary-868fb5b977-phwjk   1/1     Running   0          31m   10.42.0.183   k3d-parrot-home-server-0   <none>           <none>
+devops-memo-canary-868fb5b977-tlwqv   1/1     Running   0          32m   10.42.0.182   k3d-parrot-home-server-0   <none>           <none>
+devops-memo-canary-868fb5b977-z78cc   1/1     Running   0          32m   10.42.0.181   k3d-parrot-home-server-0   <none>           <none>
