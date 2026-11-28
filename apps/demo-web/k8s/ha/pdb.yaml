@@ -1,0 +1,10 @@
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: devops-memo-ha-pdb
+  namespace: devops-memo-ha
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app: devops-memo-ha

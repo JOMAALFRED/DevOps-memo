@@ -1,0 +1,32 @@
+apiVersion: k3d.io/v1alpha5
+kind: Simple
+
+metadata:
+  name: parrot-ha
+
+# Trois serveurs pour le quorum etcd.
+servers: 3
+
+# Aucun worker dédié dans cette première architecture.
+agents: 0
+
+# Adresse et port locaux de l'API Kubernetes.
+kubeAPI:
+  host: "localhost"
+  hostIP: "127.0.0.1"
+  hostPort: "6551"
+
+# Même version K3s que le cluster parrot-home.
+image: rancher/k3s:v1.35.5-k3s1
+
+# Sous-réseau Docker choisi automatiquement par K3d.
+subnet: auto
+
+options:
+  k3d:
+    wait: true
+    timeout: "180s"
+
+  kubeconfig:
+    updateDefaultKubeconfig: true
+    switchCurrentContext: false
