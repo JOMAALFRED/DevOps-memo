@@ -50,6 +50,30 @@ jobs:
       - name: Construire l'image Docker
         run: docker build --pull -t demo-web:ci ./apps/demo-web
 
+      - name: Scanner l'image avec Trivy
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: demo-web:ci
+          format: table
+          output: trivy-image-report.txt
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: '0'
+
+      - name: Publier le rapport Trivy
+        if: always()
+        run: |
+          if [ -s trivy-image-report.txt ]; then
+            {
+              echo "## Rapport Trivy - demo-web"
+              echo '```text'
+              cat trivy-image-report.txt
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "Aucun rapport Trivy disponible." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
       - name: Tester le conteneur Docker
         shell: bash
         run: |
@@ -72,6 +96,7 @@ jobs:
           ready=0
 
           for attempt in $(seq 1 20); do
+            printf 'Verification HTTP : tentative %s/20\n' "$attempt"
             if curl --fail --silent \
               http://127.0.0.1:18080/health >/dev/null; then
               ready=1
