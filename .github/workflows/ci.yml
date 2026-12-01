@@ -1,0 +1,113 @@
+name: CI - demo-web
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "apps/demo-web/**"
+      - ".github/workflows/ci.yml"
+
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "apps/demo-web/**"
+      - ".github/workflows/ci.yml"
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-demo-web-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test-and-build:
+    name: Tests Python et build Docker
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Recuperer le depot
+        uses: actions/checkout@v7.0.1
+
+      - name: Installer Python 3.12
+        uses: actions/setup-python@v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Verifier la syntaxe Python
+        working-directory: apps/demo-web
+        run: python -m compileall -q src tests
+
+      - name: Executer les tests HTTP
+        working-directory: apps/demo-web
+        run: python -m unittest discover -s tests -v
+
+      - name: Construire l'image Docker
+        run: docker build --pull -t demo-web:ci ./apps/demo-web
+
+      - name: Tester le conteneur Docker
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          container_name="demo-web-ci-${GITHUB_RUN_ID}"
+
+          cleanup() {
+            docker rm -f "$container_name" >/dev/null 2>&1 || true
+          }
+          trap cleanup EXIT
+
+          docker run --detach \
+            --name "$container_name" \
+            --publish 127.0.0.1:18080:8080 \
+            --env APP_VERSION=ci-test \
+            --env APP_COLOR=green \
+            demo-web:ci
+
+          ready=0
+
+          for attempt in $(seq 1 20); do
+            if curl --fail --silent \
+              http://127.0.0.1:18080/health >/dev/null; then
+              ready=1
+              break
+            fi
+            sleep 1
+          done
+
+          if [[ "$ready" -ne 1 ]]; then
+            docker logs "$container_name"
+            echo "Erreur : le conteneur ne repond pas."
+            exit 1
+          fi
+
+          python - <<'PY'
+          import json
+          from urllib.request import urlopen
+
+          base = "http://127.0.0.1:18080"
+
+          with urlopen(base + "/health", timeout=5) as response:
+              health = json.loads(response.read().decode("utf-8"))
+
+          assert health["status"] == "ok"
+
+          with urlopen(base + "/version", timeout=5) as response:
+              version = json.loads(response.read().decode("utf-8"))
+
+          assert version["version"] == "ci-test"
+          assert version["color"] == "green"
+
+          with urlopen(base + "/", timeout=5) as response:
+              html = response.read().decode("utf-8")
+
+          assert "GREEN" in html
+          assert "Version ci-test" in html
+
+          print("Tests Docker reussis : /health, /version et /")
+          PY

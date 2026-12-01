@@ -28,3 +28,5 @@ Thumbs.db
 
 # Local backups
 backups/
+__pycache__/
+*.py[cod]
