@@ -1,4 +1,12 @@
-FROM python:3.12-alpine
+FROM python:3.12-alpine3.24
+
+# Mise a jour des bibliotheques systeme Alpine vulnerables.
+RUN apk update \
+    && apk add --no-cache --upgrade \
+        krb5-libs \
+        libcrypto3 \
+        libssl3
+
 
 ARG APP_VERSION=1.0.0
 ARG APP_COLOR=blue
