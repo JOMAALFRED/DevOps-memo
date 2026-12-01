@@ -19,6 +19,7 @@ on:
 
 permissions:
   contents: read
+  packages: write
 
 concurrency:
   group: ci-demo-web-${{ github.ref }}
@@ -58,7 +59,7 @@ jobs:
           output: trivy-image-report.txt
           severity: HIGH,CRITICAL
           ignore-unfixed: true
-          exit-code: '0'
+          exit-code: '1'
 
       - name: Publier le rapport Trivy
         if: always()
@@ -136,3 +137,27 @@ jobs:
 
           print("Tests Docker reussis : /health, /version et /")
           PY
+
+      - name: Publier l'image sur GHCR
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        shell: bash
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+
+          owner="${GITHUB_REPOSITORY_OWNER,,}"
+          image="ghcr.io/${owner}/devops-memo-demo"
+          tag="sha-${GITHUB_SHA}"
+
+          echo "$GHCR_TOKEN" | docker login ghcr.io \
+            --username "$GITHUB_ACTOR" \
+            --password-stdin
+
+          docker tag demo-web:ci "${image}:${tag}"
+          docker push "${image}:${tag}"
+
+          {
+            echo "## Image publiee sur GHCR"
+            echo "\`${image}:${tag}\`"
+          } >> "$GITHUB_STEP_SUMMARY"
