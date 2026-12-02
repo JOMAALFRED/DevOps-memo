@@ -3,6 +3,9 @@ FROM python:3.12-alpine3.24
 # Mise a jour des bibliotheques systeme Alpine vulnerables.
 RUN apk update \
     && apk add --no-cache --upgrade \
+        busybox \
+        busybox-binsh \
+        ssl_client \
         krb5-libs \
         libcrypto3 \
         libssl3

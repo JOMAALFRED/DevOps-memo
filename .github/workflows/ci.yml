@@ -5,14 +5,18 @@ on:
     branches:
       - main
     paths:
-      - "apps/demo-web/**"
+      - "apps/demo-web/Dockerfile"
+      - "apps/demo-web/src/**"
+      - "apps/demo-web/tests/**"
       - ".github/workflows/ci.yml"
 
   pull_request:
     branches:
       - main
     paths:
-      - "apps/demo-web/**"
+      - "apps/demo-web/Dockerfile"
+      - "apps/demo-web/src/**"
+      - "apps/demo-web/tests/**"
       - ".github/workflows/ci.yml"
 
   workflow_dispatch:
@@ -49,7 +53,23 @@ jobs:
         run: python -m unittest discover -s tests -v
 
       - name: Construire l'image Docker
-        run: docker build --pull -t demo-web:ci ./apps/demo-web
+        run: >-
+          docker build --pull
+          --build-arg APP_VERSION=3.0.0
+          --build-arg APP_COLOR=blue
+          -t demo-web:ci ./apps/demo-web
+
+      - name: Verifier la version embarquee dans l'image
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          config="$(docker image inspect demo-web:ci --format '{{range .Config.Env}}{{println .}}{{end}}')"
+
+          grep -Fxq 'APP_VERSION=3.0.0' <<< "$config"
+          grep -Fxq 'APP_COLOR=blue' <<< "$config"
+
+          echo "Image validee : version 3.0.0, couleur blue."
 
       - name: Scanner l'image avec Trivy
         uses: aquasecurity/trivy-action@v0.36.0
