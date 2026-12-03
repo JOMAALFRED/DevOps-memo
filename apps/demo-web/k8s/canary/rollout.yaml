@@ -28,7 +28,7 @@ spec:
 
       containers:
         - name: demo-web
-          image: docker.io/library/devops-memo-demo:green-2.0.0
+          image: ghcr.io/jomaalfred/devops-memo-demo:sha-b7d13ffe5dfeac5ec9a951f8785372d7c46bac88
           imagePullPolicy: IfNotPresent
 
           ports:
